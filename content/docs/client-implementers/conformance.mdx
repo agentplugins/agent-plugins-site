@@ -1,6 +1,6 @@
 ---
 title: Client conformance checklist
-description: Review the minimum behavior required for an Agent Plugins 1.0.0 client.
+description: Review the minimum behavior required for an Agent Plugins 1.1.0 client.
 type: reference
 ---
 
@@ -11,16 +11,19 @@ This checklist is non-normative. The [complete specification](/specification) go
 - [ ] Load a plugin from a directory and enforce the filesystem-resolved package boundary.
 - [ ] Select locally supported manifest rules from `$schema`; do not retrieve a schema during loading.
 - [ ] Validate the closed `plugin.json` schema and required `$schema` and `name` fields.
-- [ ] Report and ignore unknown top-level fields.
-- [ ] Ignore a non-object `extensions` field and unimplemented extension namespaces.
-- [ ] Reject other fatal manifest violations before component discovery.
+- [ ] Report and ignore unknown top-level fields without assigning them semantics.
+- [ ] Reject every other manifest schema violation before component discovery or execution.
+- [ ] When `extensions` is present, require it and each namespace value to be objects; ignore only the contents of unimplemented namespace objects.
+- [ ] When presenting a plugin name, prefer `displayName`; `name` may be used when `displayName` is absent or unsuitable.
+- [ ] If displaying icons, support PNG and apply the [discovery and failure rules](/client-implementers/loading-and-discovery#present-plugin-names-and-icons).
+- [ ] If rendering SVG icons, prevent active content and external resource loading.
 
 ## Discovery and isolation
 
 - [ ] Discover supported component types only from their fixed locations.
 - [ ] Treat missing component locations as valid absence.
-- [ ] Isolate invalid component types, skills, and MCP entries at their specified boundaries.
-- [ ] Ignore unsupported component types and support at least one of skills or MCP servers.
+- [ ] Isolate invalid component types, skills, MCP servers, event entries, and hook handlers at their specified boundaries.
+- [ ] Ignore unsupported component types and support at least one of skills, MCP servers, or hooks.
 
 ## MCP support
 
@@ -33,8 +36,25 @@ This checklist is non-normative. The [complete specification](/specification) go
 - [ ] Enforce working-directory containment and remote URL/header requirements.
 - [ ] Continue loading after an independent MCP server fails.
 
+## Hooks support
+
+Clients supporting hooks implement every event described in the [Hooks guide](/plugin-authors/hooks).
+
+- [ ] Validate `hooks.json`, event entries, and handlers independently, applying the component, event, and handler failure boundaries.
+- [ ] Invoke every valid handler for the event across enabled plugins with the same input, using a fresh process in the plugin root and a single executable token for `command`.
+- [ ] Provide `PLUGIN_ROOT` and a dedicated, writable `PLUGIN_DATA` directory that persists across updates; expand only those placeholders in handler `args`.
+- [ ] Send one UTF-8 JSON object and close standard input. Consume standard output while the handler runs, prevent standard error from blocking, and wait for the handler to exit or time out.
+- [ ] Accept status-`0` output only when it is empty, JSON whitespace, or one object valid for that event; treat `{}` as invalid.
+- [ ] Run [`SessionStart`](/plugin-authors/hooks#sessionstart) once before a new root session's first model request, including every successful context contribution.
+- [ ] Run [`UserPromptSubmit`](/plugin-authors/hooks#userpromptsubmit) before processing each external request and wait for every handler. Include all successful context if the request proceeds; enforce whole-submission denials and keep prevented submissions and their returned context out of automatic model input.
+- [ ] Run [`PreToolUse`](/plugin-authors/hooks#pretooluse) before execution or discretionary permission. Honor any `deny`; otherwise, `allow` satisfies discretionary permission unless policy requires confirmation. Preserve other client-enforced boundaries.
+- [ ] Run [`PostToolUse`](/plugin-authors/hooks#posttooluse) for completed tool results; wait for every handler and include all successful context before the receiving agent continues.
+- [ ] Run [`Stop`](/plugin-authors/hooks#stop) when a normally completed root response would yield control. If any handler successfully returns `continue`, attempt one immediate continuation with every successful returned reason, subject to the event’s boundaries; set `continuation_active` for work caused by an earlier honored hook continuation.
+- [ ] Send hook handlers JSON that conforms to the hook event input schemas.
+- [ ] Preserve native tool data. Base any profile determination on the actual operation; when a profile is determined to apply, emit its defined input and result shapes.
+- [ ] Treat failed invocations as no portable result and apply the [event-specific failure rules](/plugin-authors/hooks#hook-events); a failure cannot override a successful denial or itself request continuation.
+
 ## Versioning
 
-- [ ] Require matching Agent Plugins versions in `plugin.json` and `mcp.json`.
-- [ ] Never reassign a published canonical schema identifier to different contents.
-- [ ] Allow plugins to continue targeting older versions according to locally supported compatibility policy.
+- [ ] Require the `$schema` values in `plugin.json` and any `mcp.json` or `hooks.json` to identify the same Agent Plugins version.
+- [ ] Accept only declared versions the client supports, including any explicitly recognized compatible versions.
