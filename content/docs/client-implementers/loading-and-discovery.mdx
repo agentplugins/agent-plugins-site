@@ -13,14 +13,9 @@ Clients check for `plugin.json` at the plugin root and load it before discoverin
 
 Select locally supported validation and interpretation rules from `$schema`; do not retrieve a schema while loading the plugin. A missing or unsupported `$schema` rejects the plugin.
 
-The following two manifest schema violations are non-fatal:
+The optional `extensions` field in `plugin.json` must be an object keyed by reverse-domain namespaces, with an object value for each namespace. Ignore the contents of namespace objects the client does not implement.
 
-- Report and ignore each unknown top-level field, then continue if the manifest is otherwise valid.
-- Report and ignore a non-object `extensions` field, then continue loading components.
-
-Any other manifest schema violation rejects the complete plugin.
-
-When `extensions` is an object, each member is owned by the client identified by its reverse-domain namespace. Ignore namespaces the client does not implement without validating their values.
+Report and ignore each unknown top-level field, then continue if the manifest is otherwise valid. Any other manifest schema violation rejects the complete plugin before component discovery or execution.
 
 ## Discover supported components
 
@@ -35,6 +30,10 @@ Agent Plugins assigns each component type a fixed location:
 A missing fixed location is not an error. If a location exists with the wrong filesystem kind, mark only that component type invalid and continue with other supported types.
 
 If a discovered skill does not conform to the Agent Skills specification, skip that skill and continue loading its siblings. Do not recursively search nested descendants for additional skills.
+
+For `mcp.json` and `hooks.json`, select locally supported configuration rules from each file's `$schema`. Its value must identify the same Agent Plugins version as the `$schema` value in `plugin.json`. An unsupported or mismatched version makes that component's configuration invalid.
+
+Server entries in `mcp.json` and handler configurations in `hooks.json` may also contain `extensions`. As in `plugin.json`, require the field and each namespace value to be objects, and ignore the contents of unimplemented namespace objects.
 
 Invalid top-level configuration in `mcp.json` or `hooks.json` disables only that component type. Skip an MCP server entry if it is invalid or uses a transport the client does not support. In `hooks.json`, skip invalid event entries and individual handlers without disabling valid siblings.
 
