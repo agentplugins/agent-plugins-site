@@ -15,7 +15,8 @@ This checklist is non-normative. The [complete specification](/specification) go
 - [ ] Reject every other manifest schema violation before component discovery or execution.
 - [ ] When `extensions` is present, require it and each namespace value to be objects; ignore only the contents of unimplemented namespace objects.
 - [ ] When presenting a plugin name, prefer `displayName`; `name` may be used when `displayName` is absent or unsuitable.
-- [ ] If displaying icons, support PNG and apply the [discovery and failure rules](/client-implementers/loading-and-discovery#present-plugin-names-and-icons).
+- [ ] If displaying `privacyPolicyUrl` or `termsOfServiceUrl`, the client should identify them as the plugin publisher's policies.
+- [ ] If displaying icons, support PNG and apply the [discovery and failure rules](/client-implementers/loading-and-discovery#present-plugin-information).
 - [ ] If rendering SVG icons, prevent active content and external resource loading.
 
 ## Discovery and isolation
