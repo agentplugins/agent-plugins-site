@@ -3,7 +3,7 @@ title: Agent Plugins
 description: A portable package format for reusable components that extend AI agents.
 ---
 
-Agent Plugins is an open, vendor-neutral standard for packaging reusable components into portable plugins. Its version 1.0.0 specification defines a shared format for [Agent Skills](https://agentskills.io/specification) and [MCP servers](https://modelcontextprotocol.io/specification) that compatible clients can discover and load consistently.
+Agent Plugins is an open, vendor-neutral standard for packaging [Agent Skills](/plugin-authors/skills), [MCP servers](/plugin-authors/mcp-servers), and [hooks](/plugin-authors/hooks) into portable plugins.
 
 ## Why Agent Plugins?
 
@@ -20,18 +20,15 @@ my-plugin/
 ├── plugin.json
 ├── skills/
 │   └── summarize/
-│       ├── SKILL.md
-│       ├── scripts/
-│       └── references/
+│       └── SKILL.md
 ├── mcp.json
-└── com.example.client/
-    └── hooks/
+└── hooks.json
 ```
 
 - `plugin.json` identifies the plugin and the Agent Plugins version it targets.
 - `skills/` contains Agent Skills in the format defined by the Agent Skills specification.
-- `mcp.json` describes stdio, Streamable HTTP, or legacy HTTP+SSE MCP servers.
-- Reverse-domain extension namespaces let individual clients add behavior without changing the portable core.
+- `mcp.json` configures connections to local and remote MCP servers.
+- `hooks.json` configures commands that run at defined points in the agent loop.
 
 ## Open development
 
@@ -44,8 +41,8 @@ Explore the specification, schemas, governance, and contribution process in the 
 ## Choose your path
 
 <Cards>
-  <Card title="Build a plugin" href="/plugin-authors/build-an-agent-plugin" description="Create a portable package with skills and MCP servers." />
+  <Card title="Build a plugin" href="/plugin-authors/build-an-agent-plugin" description="Create a portable package and add skills, MCP servers, or hooks." />
   <Card title="Implement a client" href="/client-implementers/implement-an-agent-plugins-client" description="Load, validate, and run Agent Plugins safely." />
   <Card title="Read the specification" href="/specification" description="Consult the complete normative specification." />
-  <Card title="Browse the schemas" href="/schemas" description="Use the canonical plugin and MCP JSON Schemas." />
+  <Card title="Browse the schemas" href="/schemas" description="Use the canonical manifest, MCP, and hooks JSON Schemas." />
 </Cards>
