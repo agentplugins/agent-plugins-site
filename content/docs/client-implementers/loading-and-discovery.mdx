@@ -50,10 +50,12 @@ Apply the narrowest relevant boundary:
 5. Skip one hook handler when its plugin-relative `command` resolves outside the plugin root.
 6. Deny access for other escaping package paths.
 
-## Present plugin names and icons
+## Present plugin information
 
 When presenting a human-readable plugin name, prefer `displayName` when present. You may use `name` instead when `displayName` is unsuitable for your interface, such as when it is empty or contains only whitespace.
 
 Displaying plugin icons is optional. Clients that display them must be able to render PNG images. Icon files are regular files directly in the plugin root's `assets/` directory, named `icon` with a lowercase extension for a supported image format—for example, `assets/icon.png` or `assets/icon.svg`. Ignore other contents.
 
 Choose any usable icon file. If an icon file cannot be safely read, decoded, or rendered, skip it and continue considering the others. If none is usable, present the plugin without a supplied icon. Icon discovery or rendering failures must not invalidate the plugin or affect component discovery, loading, or execution. When rendering SVG, prevent active content from executing and external resources from loading.
+
+Displaying `privacyPolicyUrl` and `termsOfServiceUrl` is optional. These links identify the plugin publisher's own policies, not those of independently operated services the plugin accesses. If you display them, you should attribute them to the publisher.
