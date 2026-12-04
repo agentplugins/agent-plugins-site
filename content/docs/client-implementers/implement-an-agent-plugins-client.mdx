@@ -12,11 +12,11 @@ A conformant client loads an Agent Plugin from a directory, validates `plugin.js
 3. Reject the plugin for fatal manifest violations; report and ignore the explicitly non-fatal cases.
 4. Discover each supported component type from its fixed location.
 5. Apply the failure boundary defined for each component type or entry.
-6. Apply implemented client-extension namespaces and ignore all others.
+6. Apply implemented extension namespaces according to their definitions and ignore all others.
 
 Clients use canonical schema identifiers to select local validation and interpretation rules. They do not retrieve schemas while loading a plugin.
 
-## Portable versus client-owned behavior
+## Scope of the portable contract
 
 Agent Plugins defines package structure, validation, discovery, MCP configuration, hook events and results, plugin variables, and failure isolation. It does not prescribe:
 
@@ -24,7 +24,7 @@ Agent Plugins defines package structure, validation, discovery, MCP configuratio
 - enablement, update, or cache user experience
 - permission user interfaces, trust policy, or sandboxing
 - how skills are shown to users or models
-- internal client-extension behavior
+- contents and behavior within [extension namespaces](/plugin-authors/extensions)
 
 ## Next steps
 

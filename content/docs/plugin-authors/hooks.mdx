@@ -68,7 +68,7 @@ In `hooks.json`, each property of the `hooks` object names an event and contains
 | --- | --- | :---: | --- |
 | `command` | string | Yes | One executable token: a bare command name or a plugin-relative path beginning with `./`. |
 | `args` | array of strings | No | Separate arguments passed to the executable. |
-| `extensions` | object | No | Client-specific handler settings, keyed by [extension namespace](/plugin-authors/client-extensions). Each namespace value is an object; settings cannot override portable hook behavior. |
+| `extensions` | object | No | Per-handler extension data, keyed by [extension namespace](/plugin-authors/extensions). Each namespace value is an object; extensions cannot override portable hook behavior. |
 
 No other fields are permitted in a handler configuration. The root configuration contains only `$schema` and `hooks`; handlers are not declared in `plugin.json`.
 
