@@ -30,7 +30,7 @@ The manifest schema is closed. Portable top-level fields are limited to:
 | `privacyPolicyUrl` | No | Publisher's privacy policy URL; HTTPS is recommended. |
 | `termsOfServiceUrl` | No | Publisher's terms of service URL; HTTPS is recommended. |
 | `keywords` | No | Array of search and discovery strings. |
-| `extensions` | No | Client-owned data keyed by reverse-domain namespace. |
+| `extensions` | No | Extension data keyed by reverse-domain namespace. |
 
 Metadata strings are not rejected merely because they fail URL, email, Semantic Versioning, or SPDX syntax. Their JSON types remain mandatory.
 
@@ -44,7 +44,7 @@ The `name` value is 1–64 characters and uses only lowercase ASCII letters, dig
 
 ## Unknown and invalid fields
 
-An unknown top-level field is a schema violation, but it does not invalidate an otherwise valid plugin: a client reports and ignores that field. Client-specific data belongs under `extensions`.
+An unknown top-level field is a schema violation, but it does not invalidate an otherwise valid plugin: a client reports and ignores that field. Extension data belongs under `extensions`.
 
 Other manifest schema violations are fatal. A client rejects the plugin without discovering or executing its components.
 

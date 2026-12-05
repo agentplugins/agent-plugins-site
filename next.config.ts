@@ -31,6 +31,7 @@ const escapeRegex = (value: string) =>
 const redirectHostPattern = `(?:${redirectHosts.map(escapeRegex).join("|")})`;
 
 const legacyPageMapping = [
+  ["/plugin-authors/client-extensions", "/plugin-authors/extensions"],
   [
     "/agent-builders",
     "/client-implementers/implement-an-agent-plugins-client",

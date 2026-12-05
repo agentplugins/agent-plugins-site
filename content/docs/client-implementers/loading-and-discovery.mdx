@@ -9,7 +9,7 @@ The plugin root is a single filesystem location. Every package file a client dis
 
 ## Load the manifest first
 
-Clients check for `plugin.json` at the plugin root and load it before discovering components or applying client behavior. The closed JSON object has two required fields: `$schema` selects the Agent Plugins version and validation contract, while `name` identifies the plugin. Other permitted fields provide optional metadata or [client-extension data](/plugin-authors/client-extensions). See the [manifest reference](/plugin-authors/manifest) for the complete field set.
+Clients check for `plugin.json` at the plugin root and load it before discovering components or processing extensions. The closed JSON object has two required fields: `$schema` selects the Agent Plugins version and validation contract, while `name` identifies the plugin. Other permitted fields provide optional metadata or [extension data](/plugin-authors/extensions). See the [manifest reference](/plugin-authors/manifest) for the complete field set.
 
 Select locally supported validation and interpretation rules from `$schema`; do not retrieve a schema while loading the plugin. A missing or unsupported `$schema` rejects the plugin.
 
@@ -46,7 +46,7 @@ Apply the narrowest relevant boundary:
 1. Reject the plugin if `plugin.json` resolves outside the plugin root.
 2. Disable one component type when its fixed location has the wrong filesystem kind or escapes the root.
 3. Skip one skill when its `SKILL.md` resolves outside the plugin root.
-4. Skip one MCP server entry when its plugin-relative `command` resolves outside the plugin root, or its `cwd` fails the [working-directory containment rules](/plugin-authors/mcp-servers#stdio-commands-and-paths).
+4. Skip one MCP server entry when its plugin-relative `command` resolves outside the plugin root, or its `cwd` fails the [working-directory containment rules](/plugin-authors/mcp-servers#stdio-configuration).
 5. Skip one hook handler when its plugin-relative `command` resolves outside the plugin root.
 6. Deny access for other escaping package paths.
 
