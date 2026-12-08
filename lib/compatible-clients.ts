@@ -268,4 +268,21 @@ export const compatibleClients: readonly CompatibleClient[] = [
       },
     },
   },
+  {
+    name: "Command Code",
+    description:
+      "Command Code is a coding agent built for open models, available in the terminal, desktop app, and IDE.",
+    homepageUrl: "https://commandcode.ai/",
+    instructionsUrl: "https://commandcode.ai/docs/plugins",
+    logo: {
+      lightSrc: "/images/logos/command-code/light.svg",
+      darkSrc: "/images/logos/command-code/dark.svg",
+    },
+    supports: {
+      skills: true,
+      mcp: {
+        transports: ["stdio", "streamable-http", "sse"],
+      },
+    },
+  },
 ];
