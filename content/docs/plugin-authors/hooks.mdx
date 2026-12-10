@@ -94,7 +94,7 @@ A nonzero exit status, invalid output, inability to launch, or an exceeded clien
 
 Some handlers can contribute context for the receiving agent by returning `additional_context` values. Their message role, formatting, later persistence, and context management are client-defined, and supplying context does not guarantee that the agent follows it.
 
-For one event occurrence, the client sends the same input to handlers across all enabled plugins. They may run concurrently, and different event occurrences can overlap. Do not rely on handler execution order, the order of context contributions, or another handler's side effects for that occurrence. Process-local state does not survive the next invocation; use `PLUGIN_DATA` when you need persistent state.
+For one event occurrence, the client sends the same input to portable handlers across all enabled plugins. They may run concurrently, and different event occurrences can overlap. Do not rely on handler execution order, the order of context contributions, or another handler's side effects for that occurrence. Process-local state does not survive the next invocation; use `PLUGIN_DATA` when you need persistent state.
 
 Clients may send event fields added by later specification versions. Ignore unfamiliar properties recursively in Agent Plugins-defined input objects. Do not reject such inputs merely because an older event-input schema disallows those properties. Native tool data retains its client-specific meaning.
 
@@ -161,7 +161,7 @@ A failed invocation returns no decision or context, but the client may prevent t
 
 ### `PreToolUse`
 
-Runs for root-agent and subagent tool calls the client can intercept, after the tool name and input are known but before execution or requests for discretionary permission that a hook result could satisfy. Operations the client cannot observe and prevent at that boundary are outside its coverage.
+Runs for root-agent and subagent tool calls the client can intercept, after any client-side changes to the tool name or input, including changes made by client-native hooks. It runs before execution or requests for discretionary permission that a hook result could satisfy. Operations the client cannot observe and prevent at that boundary are outside its coverage.
 
 **Input:**
 
@@ -315,7 +315,7 @@ Applies to an MCP `tools/call` request. Its `input` contains:
 | `name` | string | MCP tool name sent to the server. Names are scoped to a server; this profile does not identify that server. |
 | `arguments` | object | Arguments sent to the tool, or `{}` when the request omits arguments. Their meaning comes from that tool's input schema. |
 
-For `PostToolUse`, `result` is the MCP `CallToolResult` object itself, without its JSON-RPC response envelope. Its common result fields are:
+For `PostToolUse`, `result` is the MCP `CallToolResult` object returned to the agent, without its JSON-RPC response envelope. It reflects any changes the client made to the server's result, such as truncating content. Its common result fields are:
 
 | Field | Type | Meaning |
 | --- | --- | --- |
