@@ -6,6 +6,9 @@ const withMDX = createMDX();
 const publishedSchemaPaths = [
   "/schemas/1.0.0/plugin.schema.json",
   "/schemas/1.0.0/mcp.schema.json",
+  "/schemas/1.1.0/plugin.schema.json",
+  "/schemas/1.1.0/mcp.schema.json",
+  "/schemas/1.1.0/hooks.schema.json",
 ] as const;
 
 const immutableSchemaHeaders = [
