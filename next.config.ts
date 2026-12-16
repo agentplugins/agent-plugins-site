@@ -6,6 +6,9 @@ const withMDX = createMDX();
 const publishedSchemaPaths = [
   "/schemas/1.0.0/plugin.schema.json",
   "/schemas/1.0.0/mcp.schema.json",
+  "/schemas/1.1.0/plugin.schema.json",
+  "/schemas/1.1.0/mcp.schema.json",
+  "/schemas/1.1.0/hooks.schema.json",
 ] as const;
 
 const immutableSchemaHeaders = [
@@ -31,6 +34,7 @@ const escapeRegex = (value: string) =>
 const redirectHostPattern = `(?:${redirectHosts.map(escapeRegex).join("|")})`;
 
 const legacyPageMapping = [
+  ["/plugin-authors/client-extensions", "/plugin-authors/extensions"],
   [
     "/agent-builders",
     "/client-implementers/implement-an-agent-plugins-client",
@@ -94,16 +98,26 @@ const config: NextConfig = {
       },
       ...legacyPageRedirects,
       {
-        source:
-          "/agent-builders/components/:component(agents|hooks|lsp-servers|rules)",
-        destination: "/specification#why-only-agent-skills-and-mcp-in-v1",
+        source: "/agent-builders/components/hooks",
+        destination: "/plugin-authors/hooks",
+        permanent: false,
+      },
+      {
+        source: "/agent-builders/components/hooks.:extension(md|mdx)",
+        destination: "/plugin-authors/hooks.:extension",
         permanent: false,
       },
       {
         source:
-          "/agent-builders/components/:component(agents|hooks|lsp-servers|rules).:extension(md|mdx)",
+          "/agent-builders/components/:component(agents|lsp-servers|rules)",
+        destination: "/specification#why-these-component-types",
+        permanent: false,
+      },
+      {
+        source:
+          "/agent-builders/components/:component(agents|lsp-servers|rules).:extension(md|mdx)",
         destination:
-          "/specification.:extension#why-only-agent-skills-and-mcp-in-v1",
+          "/specification.:extension#why-these-component-types",
         permanent: false,
       },
       {

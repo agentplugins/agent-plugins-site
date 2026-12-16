@@ -9,18 +9,13 @@ The plugin root is a single filesystem location. Every package file a client dis
 
 ## Load the manifest first
 
-Clients check for `plugin.json` at the plugin root and load it before discovering components or applying client behavior. The closed JSON object has two required fields: `$schema` selects the Agent Plugins version and validation contract, while `name` identifies the plugin. Other permitted fields provide optional metadata or [client-extension data](/plugin-authors/client-extensions). See the [manifest reference](/plugin-authors/manifest) for the complete field set.
+Clients check for `plugin.json` at the plugin root and load it before discovering components or processing extensions. The closed JSON object has two required fields: `$schema` selects the Agent Plugins version and validation contract, while `name` identifies the plugin. Other permitted fields provide optional metadata or [extension data](/plugin-authors/extensions). See the [manifest reference](/plugin-authors/manifest) for the complete field set.
 
 Select locally supported validation and interpretation rules from `$schema`; do not retrieve a schema while loading the plugin. A missing or unsupported `$schema` rejects the plugin.
 
-The following two manifest schema violations are non-fatal:
+The optional `extensions` field in `plugin.json` must be an object keyed by reverse-domain namespaces, with an object value for each namespace. Ignore the contents of namespace objects the client does not implement.
 
-- Report and ignore each unknown top-level field, then continue if the manifest is otherwise valid.
-- Report and ignore a non-object `extensions` field, then continue loading components.
-
-Any other manifest schema violation rejects the complete plugin.
-
-When `extensions` is an object, each member is owned by the client identified by its reverse-domain namespace. Ignore namespaces the client does not implement without validating their values.
+Report and ignore each unknown top-level field, then continue if the manifest is otherwise valid. Any other manifest schema violation rejects the complete plugin before component discovery or execution.
 
 ## Discover supported components
 
@@ -30,12 +25,19 @@ Agent Plugins assigns each component type a fixed location:
 | --- | --- | --- |
 | [Skills](/plugin-authors/skills) | `skills/` | Immediate child directories containing a regular `SKILL.md`. |
 | [MCP servers](/plugin-authors/mcp-servers) | `mcp.json` | One root JSON configuration document. |
+| [Hooks](/plugin-authors/hooks) | `hooks.json` | One root JSON configuration document. |
 
 A missing fixed location is not an error. If a location exists with the wrong filesystem kind, mark only that component type invalid and continue with other supported types.
 
 If a discovered skill does not conform to the Agent Skills specification, skip that skill and continue loading its siblings. Do not recursively search nested descendants for additional skills.
 
-A client ignores component types it does not implement. Lack of support is not itself a plugin error; a conformant client implements at least one of skills or MCP servers. How a client presents a valid skill to users or models remains client policy.
+For `mcp.json` and `hooks.json`, select locally supported configuration rules from each file's `$schema`. Its value must identify the same Agent Plugins version as the `$schema` value in `plugin.json`. An unsupported or mismatched version makes that component's configuration invalid.
+
+Server entries in `mcp.json` and handler configurations in `hooks.json` may also contain `extensions`. As in `plugin.json`, require the field and each namespace value to be objects, and ignore the contents of unimplemented namespace objects.
+
+Invalid top-level configuration in `mcp.json` or `hooks.json` disables only that component type. Skip an MCP server entry if it is invalid or uses a transport the client does not support. In `hooks.json`, skip invalid event entries and individual handlers without disabling valid siblings.
+
+A client ignores component types it does not implement. Lack of support is not itself a plugin error; a conformant client implements at least one of skills, MCP servers, or hooks. How a client presents a valid skill to users or models remains client policy.
 
 ## Path failure boundaries
 
@@ -43,6 +45,17 @@ Apply the narrowest relevant boundary:
 
 1. Reject the plugin if `plugin.json` resolves outside the plugin root.
 2. Disable one component type when its fixed location has the wrong filesystem kind or escapes the root.
-3. Skip one skill when its `SKILL.md` escapes the root.
-4. Skip one MCP entry when a configured package path escapes its permitted root.
-5. Deny access for other escaping package paths.
+3. Skip one skill when its `SKILL.md` resolves outside the plugin root.
+4. Skip one MCP server entry when its plugin-relative `command` resolves outside the plugin root, or its `cwd` fails the [working-directory containment rules](/plugin-authors/mcp-servers#stdio-configuration).
+5. Skip one hook handler when its plugin-relative `command` resolves outside the plugin root.
+6. Deny access for other escaping package paths.
+
+## Present plugin information
+
+When presenting a human-readable plugin name, prefer `displayName` when present. You may use `name` instead when `displayName` is unsuitable for your interface, such as when it is empty or contains only whitespace.
+
+Displaying plugin icons is optional. Clients that display them must be able to render PNG images. Icon files are regular files directly in the plugin root's `assets/` directory, named `icon` with a lowercase extension for a supported image format—for example, `assets/icon.png` or `assets/icon.svg`. Ignore other contents.
+
+Choose any usable icon file. If an icon file cannot be safely read, decoded, or rendered, skip it and continue considering the others. If none is usable, present the plugin without a supplied icon. Icon discovery or rendering failures must not invalidate the plugin or affect component discovery, loading, or execution. When rendering SVG, prevent active content from executing and external resources from loading.
+
+Displaying `privacyPolicyUrl` and `termsOfServiceUrl` is optional. These links identify the plugin publisher's own policies, not those of independently operated services the plugin accesses. If you display them, you should attribute them to the publisher.

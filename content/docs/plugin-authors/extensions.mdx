@@ -1,0 +1,48 @@
+---
+title: Extensions
+description: Configure namespaced extension data and files.
+---
+
+Extensions carry namespaced data or files whose behavior is defined outside Agent Plugins. They can be specific to a client or shared by multiple clients or tools.
+
+## Extension data
+
+An `extensions` field can appear in these locations:
+
+| Document | Location |
+| --- | --- |
+| `plugin.json` | The top-level manifest object. |
+| `mcp.json` | An individual MCP server entry. |
+| `hooks.json` | An individual hook handler configuration. |
+
+The field is an object keyed by reverse-domain namespaces, with an object value for each namespace. Use the namespace and contents specified by the extension's definition.
+
+For example:
+
+```json title="plugin.json"
+{
+  "$schema": "https://agent-plugins.org/schemas/1.1.0/plugin.schema.json",
+  "name": "example-plugin",
+  "extensions": {
+    "com.example.extension": {
+      "setting": true
+    }
+  }
+}
+```
+
+Clients ignore namespaces they do not implement without validating the contents of their object values.
+
+## Extension directories
+
+Extension files live in a top-level directory named exactly for their namespace:
+
+```text
+example-plugin/
+├── plugin.json
+├── skills/
+└── com.example.extension/
+    └── config.json
+```
+
+A client that implements file-based behavior for a namespace looks in that matching top-level directory. An extension can use JSON data, a directory, or both. Its definition determines their contents and relationships, and the loading, validation, and failure behavior within that namespace.
