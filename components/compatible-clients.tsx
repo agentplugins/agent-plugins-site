@@ -192,6 +192,7 @@ const ClientCard = ({ client }: { client: CompatibleClient }) => (
               <McpTransports transports={client.supports.mcp.transports} />
             </Capability>
           ) : null}
+          {client.supports.hooks ? <Capability>Hooks</Capability> : null}
         </ul>
       </div>
     </div>

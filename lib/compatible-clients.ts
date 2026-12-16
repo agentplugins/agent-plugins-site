@@ -25,6 +25,7 @@ export type CompatibleClient = {
   supports: {
     skills?: true;
     mcp?: McpSupport;
+    hooks?: true;
   };
 };
 
@@ -63,6 +64,7 @@ export const compatibleClients: readonly CompatibleClient[] = [
       mcp: {
         transports: ["stdio", "streamable-http", "sse"],
       },
+      hooks: true,
     },
   },
   {
@@ -81,6 +83,7 @@ export const compatibleClients: readonly CompatibleClient[] = [
       mcp: {
         transports: ["stdio", "streamable-http", "sse"],
       },
+      hooks: true,
     },
   },
   {
@@ -100,6 +103,7 @@ export const compatibleClients: readonly CompatibleClient[] = [
       mcp: {
         transports: ["stdio", "streamable-http"],
       },
+      hooks: true,
     },
   },
   {
@@ -117,6 +121,7 @@ export const compatibleClients: readonly CompatibleClient[] = [
       mcp: {
         transports: ["stdio", "streamable-http", "sse"],
       },
+      hooks: true,
     },
   },
   {
@@ -248,6 +253,7 @@ export const compatibleClients: readonly CompatibleClient[] = [
       mcp: {
         transports: ["stdio", "streamable-http"],
       },
+      hooks: true,
     },
   },
 ];
