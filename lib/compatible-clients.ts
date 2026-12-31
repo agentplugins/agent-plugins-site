@@ -198,6 +198,7 @@ export const compatibleClients: readonly CompatibleClient[] = [
       mcp: {
         transports: ["stdio", "streamable-http"],
       },
+      hooks: true,
     },
   },
   {
